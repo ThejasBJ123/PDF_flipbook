@@ -222,6 +222,10 @@
       justify-content: flex-start;
       touch-action: pan-x pan-y;
     }
+    .stage.is-zoomed .stf__parent,
+    .stage.is-zoomed .stf__block {
+      touch-action: pan-x pan-y !important;
+    }
     .zoom-spacer {
       position: relative;
       margin: auto;
@@ -288,12 +292,13 @@
       height: 44px;
       border-radius: 50%;
       border: 1px solid var(--border-strong);
-      background: rgba(20, 24, 33, 0.82);
+      background: rgba(20, 24, 33, 0.86);
       color: var(--text);
       display: grid;
       place-items: center;
       cursor: pointer;
-      z-index: 22;
+      z-index: 32;
+      touch-action: manipulation;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
@@ -550,16 +555,17 @@
     </header>
 
     <main class="stage" id="stage">
-      <button class="side-nav prev" id="sidePrevBtn" aria-label="Previous page">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
-      </button>
       <div class="zoom-spacer" id="zoomSpacer">
         <div class="book-stage" id="bookStage"></div>
       </div>
-      <button class="side-nav next" id="sideNextBtn" aria-label="Next page">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
-      </button>
     </main>
+
+    <button class="side-nav prev" id="sidePrevBtn" aria-label="Previous page">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button class="side-nav next" id="sideNextBtn" aria-label="Next page">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
 
     <nav class="controls" aria-label="Flipbook navigation">
       <button class="ctrl-btn desktop-only" id="firstBtn" title="First page">«</button>
@@ -720,6 +726,14 @@
       drawerGrid.querySelectorAll('.thumb').forEach((el, idx) => {
         el.classList.toggle('is-current', idx === currentIndex);
       });
+    }
+
+    function clearPageFlipTouch() {
+      if (!pageFlip) return;
+      pageFlip.isUserTouch = false;
+      pageFlip.isUserMove = false;
+      const ui = pageFlip.getUI && pageFlip.getUI();
+      if (ui) ui.touchPoint = null;
     }
 
     function applyZoomTransform(nextZoom, centerAnchor = null) {
@@ -888,6 +902,7 @@
       if (e.touches.length >= 2) {
         e.stopImmediatePropagation();
         e.preventDefault();
+        clearPageFlipTouch();
         pinchActive = true;
         pinchStartDist = Math.max(10, getTouchDistance(e.touches[0], e.touches[1]));
         pinchStartZoom = zoom;
@@ -981,10 +996,30 @@
       });
     }
 
-    prevBtn.onclick = () => pageFlip && currentIndex > 0 && pageFlip.flipPrev('top');
-    sidePrevBtn.onclick = () => pageFlip && currentIndex > 0 && pageFlip.flipPrev('top');
-    nextBtn.onclick = () => pageFlip && currentIndex < PAGES.length - 1 && pageFlip.flipNext('top');
-    sideNextBtn.onclick = () => pageFlip && currentIndex < PAGES.length - 1 && pageFlip.flipNext('top');
+    function flipToDirection(dir) {
+      if (!pageFlip) return;
+      clearPageFlipTouch();
+      if (dir > 0 && currentIndex < PAGES.length - 1) {
+        if (zoom > 1.03) {
+          pageFlip.turnToNextPage();
+          stage.scrollTop = 0;
+        } else {
+          pageFlip.flipNext('top');
+        }
+      } else if (dir < 0 && currentIndex > 0) {
+        if (zoom > 1.03) {
+          pageFlip.turnToPrevPage();
+          stage.scrollTop = 0;
+        } else {
+          pageFlip.flipPrev('top');
+        }
+      }
+    }
+
+    prevBtn.onclick = () => flipToDirection(-1);
+    sidePrevBtn.onclick = () => flipToDirection(-1);
+    nextBtn.onclick = () => flipToDirection(1);
+    sideNextBtn.onclick = () => flipToDirection(1);
     firstBtn.onclick = () => pageFlip && pageFlip.turnToPage(0);
     lastBtn.onclick = () => pageFlip && pageFlip.turnToPage(PAGES.length - 1);
 
@@ -1025,8 +1060,8 @@
 
     window.addEventListener('keydown', (e) => {
       if (document.activeElement === pageInput) return;
-      if (e.key === 'ArrowRight' && pageFlip && currentIndex < PAGES.length - 1) pageFlip.flipNext('top');
-      if (e.key === 'ArrowLeft' && pageFlip && currentIndex > 0) pageFlip.flipPrev('top');
+      if (e.key === 'ArrowRight') flipToDirection(1);
+      if (e.key === 'ArrowLeft') flipToDirection(-1);
       if (e.key === 'Escape') drawer.classList.add('hidden');
     });
 

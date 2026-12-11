@@ -414,11 +414,40 @@ document.querySelectorAll('.swatch').forEach((btn) => {
   });
 });
 
-// Navigation controls
-stagePrevArrow.addEventListener('click', () => flipbook.flipPrev());
-stageNextArrow.addEventListener('click', () => flipbook.flipNext());
-prevPageBtn.addEventListener('click', () => flipbook.flipPrev());
-nextPageBtn.addEventListener('click', () => flipbook.flipNext());
+function clearPageFlipTouch() {
+  const pf = flipbook.pageFlip;
+  if (!pf) return;
+  pf.isUserTouch = false;
+  pf.isUserMove = false;
+  const ui = pf.getUI && pf.getUI();
+  if (ui) ui.touchPoint = null;
+}
+
+// Navigation controls (use instant turn when zoomed so scaled CSS transforms never clip corner flip animations)
+function stepPage(dir) {
+  if (!flipbook.pageFlip) return;
+  clearPageFlipTouch();
+  if (dir > 0 && state.currentPage < state.pages.length - 1) {
+    if (state.zoom > 1.03) {
+      flipbook.pageFlip.turnToNextPage();
+      stageScroll.scrollTop = 0;
+    } else {
+      flipbook.flipNext();
+    }
+  } else if (dir < 0 && state.currentPage > 0) {
+    if (state.zoom > 1.03) {
+      flipbook.pageFlip.turnToPrevPage();
+      stageScroll.scrollTop = 0;
+    } else {
+      flipbook.flipPrev();
+    }
+  }
+}
+
+stagePrevArrow.addEventListener('click', () => stepPage(-1));
+stageNextArrow.addEventListener('click', () => stepPage(1));
+prevPageBtn.addEventListener('click', () => stepPage(-1));
+nextPageBtn.addEventListener('click', () => stepPage(1));
 firstPageBtn.addEventListener('click', () => flipbook.flipTo(0));
 lastPageBtn.addEventListener('click', () => flipbook.flipTo(state.pages.length - 1));
 
@@ -481,6 +510,7 @@ stageScroll.addEventListener(
     if (e.touches.length >= 2) {
       e.stopImmediatePropagation();
       e.preventDefault();
+      clearPageFlipTouch();
       pinchActive = true;
       pinchStartDist = Math.max(10, getTouchDistance(e.touches[0], e.touches[1]));
       pinchStartZoom = state.zoom;
@@ -763,10 +793,10 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.key === 'ArrowRight') {
     e.preventDefault();
-    flipbook.flipNext();
+    stepPage(1);
   } else if (e.key === 'ArrowLeft') {
     e.preventDefault();
-    flipbook.flipPrev();
+    stepPage(-1);
   } else if (e.key === 'Escape') {
     if (!codeModal.classList.contains('hidden')) codeModal.classList.add('hidden');
     if (!shareModal.classList.contains('hidden')) shareModal.classList.add('hidden');
