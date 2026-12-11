@@ -39,6 +39,7 @@ const codeModalBtn = document.getElementById('codeModalBtn');
 const shareLinkBtn = document.getElementById('shareLinkBtn');
 
 const bookStage = document.getElementById('bookStage');
+const zoomSpacer = document.getElementById('zoomSpacer');
 const stageScroll = document.getElementById('stageScroll');
 const stagePrevArrow = document.getElementById('stagePrevArrow');
 const stageNextArrow = document.getElementById('stageNextArrow');
@@ -127,6 +128,9 @@ function syncNavUi() {
   lastPageBtn.disabled = atEnd;
 
   zoomResetBtn.textContent = `${Math.round(state.zoom * 100)}%`;
+  zoomResetBtn.classList.toggle('is-active', Math.abs(state.zoom - 1) > 0.02);
+  zoomOutBtn.disabled = state.zoom <= 0.8;
+  zoomInBtn.disabled = state.zoom >= 2.8;
   toggleSpreadBtn.textContent = state.singlePage ? 'Single Page' : '2-Page Spread';
   toggleSpreadBtn.classList.toggle('is-active', !state.singlePage);
   toggleCoverBtn.classList.toggle('is-active', state.hardCover);
@@ -236,9 +240,10 @@ function mountBook(startPage = 0) {
     startPage: state.currentPage,
     showCover: state.hardCover,
     singlePage: state.singlePage,
-    zoom: state.zoom,
+    zoom: 1,
   });
 
+  applyZoom(state.zoom);
   renderThumbnails();
   syncNavUi();
 }
@@ -425,16 +430,144 @@ pageJumpForm.addEventListener('submit', (e) => {
   }
 });
 
-// Zoom controls
-function applyZoom(nextZoom) {
-  state.zoom = Math.max(0.7, Math.min(2.2, Number(nextZoom.toFixed(2))));
-  stageScroll.classList.toggle('is-zoomed', state.zoom > 1);
-  mountBook(state.currentPage);
+// Zoom controls & 60fps two-finger pinch-to-zoom
+function applyZoom(nextZoom, centerAnchor = null) {
+  const prevZoom = state.zoom;
+  state.zoom = Math.max(0.8, Math.min(2.8, Number(nextZoom.toFixed(3))));
+  const scaledW = Math.round(flipbook.baseWidth * state.zoom);
+  const scaledH = Math.round(flipbook.baseHeight * state.zoom);
+
+  zoomSpacer.style.width = `${scaledW}px`;
+  zoomSpacer.style.height = `${scaledH}px`;
+  bookStage.style.transform = `scale(${state.zoom})`;
+  stageScroll.classList.toggle('is-zoomed', state.zoom > 1.03);
+
+  if (centerAnchor && state.zoom > 1.02 && prevZoom !== state.zoom) {
+    const ratio = state.zoom / prevZoom;
+    const rect = stageScroll.getBoundingClientRect();
+    const offsetX = centerAnchor.x - rect.left + stageScroll.scrollLeft;
+    const offsetY = centerAnchor.y - rect.top + stageScroll.scrollTop;
+    stageScroll.scrollLeft = Math.max(0, offsetX * ratio - (centerAnchor.x - rect.left));
+    stageScroll.scrollTop = Math.max(0, offsetY * ratio - (centerAnchor.y - rect.top));
+  } else if (state.zoom <= 1.03) {
+    stageScroll.scrollLeft = 0;
+    stageScroll.scrollTop = 0;
+  }
+
+  syncNavUi();
 }
 
 zoomOutBtn.addEventListener('click', () => applyZoom(state.zoom - 0.2));
 zoomInBtn.addEventListener('click', () => applyZoom(state.zoom + 0.2));
 zoomResetBtn.addEventListener('click', () => applyZoom(1));
+
+let pinchActive = false;
+let pinchStartDist = 0;
+let pinchStartZoom = 1;
+let pinchRaf = null;
+let lastTapTime = 0;
+
+function getTouchDistance(t1, t2) {
+  return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+}
+
+function getTouchMidpoint(t1, t2) {
+  return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
+}
+
+stageScroll.addEventListener(
+  'touchstart',
+  (e) => {
+    if (e.touches.length >= 2) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      pinchActive = true;
+      pinchStartDist = Math.max(10, getTouchDistance(e.touches[0], e.touches[1]));
+      pinchStartZoom = state.zoom;
+      zoomSpacer.classList.add('is-pinching');
+      return;
+    }
+
+    if (e.touches.length === 1) {
+      const now = Date.now();
+      if (now - lastTapTime < 280) {
+        lastTapTime = 0;
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        const t = e.touches[0];
+        applyZoom(state.zoom > 1.15 ? 1 : 1.8, { x: t.clientX, y: t.clientY });
+        return;
+      }
+      lastTapTime = now;
+      if (state.zoom > 1.03) {
+        e.stopImmediatePropagation();
+      }
+    }
+  },
+  { capture: true, passive: false }
+);
+
+stageScroll.addEventListener(
+  'touchmove',
+  (e) => {
+    if (e.touches.length >= 2) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (!pinchActive) {
+        pinchActive = true;
+        pinchStartDist = Math.max(10, getTouchDistance(e.touches[0], e.touches[1]));
+        pinchStartZoom = state.zoom;
+        zoomSpacer.classList.add('is-pinching');
+      }
+      const dist = getTouchDistance(e.touches[0], e.touches[1]);
+      const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
+      const targetZoom = Math.max(0.8, Math.min(2.8, pinchStartZoom * (dist / pinchStartDist)));
+
+      if (!pinchRaf) {
+        pinchRaf = requestAnimationFrame(() => {
+          pinchRaf = null;
+          applyZoom(targetZoom, mid);
+        });
+      }
+      return;
+    }
+
+    if (pinchActive || state.zoom > 1.03) {
+      e.stopImmediatePropagation();
+    }
+  },
+  { capture: true, passive: false }
+);
+
+stageScroll.addEventListener(
+  'touchend',
+  (e) => {
+    if (pinchActive && e.touches.length < 2) {
+      e.stopImmediatePropagation();
+      pinchActive = false;
+      zoomSpacer.classList.remove('is-pinching');
+      if (state.zoom > 0.92 && state.zoom < 1.06) {
+        applyZoom(1);
+      }
+      return;
+    }
+    if (state.zoom > 1.03) {
+      e.stopImmediatePropagation();
+    }
+  },
+  { capture: true }
+);
+
+stageScroll.addEventListener(
+  'wheel',
+  (e) => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.14 : -0.14;
+    applyZoom(state.zoom + delta, { x: e.clientX, y: e.clientY });
+  },
+  { passive: false }
+);
 
 // Mode toggles
 toggleSpreadBtn.addEventListener('click', () => {

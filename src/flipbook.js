@@ -8,6 +8,8 @@ export class FlipbookController {
     this.hostEl = null;
     this.currentPage = 0;
     this.totalPages = 0;
+    this.baseWidth = 400;
+    this.baseHeight = 560;
   }
 
   destroy() {
@@ -45,28 +47,32 @@ export class FlipbookController {
     const baseHeight = 680;
     const baseWidth = Math.round(baseHeight * aspect);
 
-    // Compute available viewport stage dimensions so mouse coordinates stay 1:1 with PageFlip
-    const stageRect = this.stageContainer.parentElement
-      ? this.stageContainer.parentElement.getBoundingClientRect()
+    // Measure stageScroll (parent of zoomSpacer) so base book fills available viewport at 1x
+    const scrollEl = this.stageContainer.closest('.stage-scroll') || this.stageContainer.parentElement;
+    const stageRect = scrollEl
+      ? scrollEl.getBoundingClientRect()
       : { width: window.innerWidth - 64, height: window.innerHeight - 190 };
 
-    const availH = Math.max(300, (stageRect.height || 620) - 24) * zoom;
-    const availW = Math.max(280, (stageRect.width || 960) - 24) * zoom;
+    const availH = Math.max(280, (stageRect.height || 620) - 24);
+    const availW = Math.max(240, (stageRect.width || 960) - 24);
 
     const forceSingle = singlePage || pages.length === 1 || window.innerWidth <= 820;
     let targetBookWidth;
     if (forceSingle) {
-      const hFit = Math.min(availH, 760 * zoom);
+      const hFit = Math.min(availH, 760);
       const wFromH = hFit * aspect;
-      targetBookWidth = Math.round(Math.min(wFromH, availW, 740 * zoom));
+      targetBookWidth = Math.round(Math.min(wFromH, availW, 740));
     } else {
-      const hFit = Math.min(availH, 740 * zoom);
+      const hFit = Math.min(availH, 740);
       const twoPageWFromH = hFit * aspect * 2;
-      targetBookWidth = Math.round(Math.min(twoPageWFromH, availW, 1360 * zoom));
+      targetBookWidth = Math.round(Math.min(twoPageWFromH, availW, 1360));
     }
 
-    this.stageContainer.style.width = `${Math.max(280, targetBookWidth)}px`;
-    this.stageContainer.style.height = `${Math.max(300, Math.round(availH))}px`;
+    this.baseWidth = Math.max(240, targetBookWidth);
+    this.baseHeight = Math.max(280, Math.round(availH));
+
+    this.stageContainer.style.width = `${this.baseWidth}px`;
+    this.stageContainer.style.height = `${this.baseHeight}px`;
 
     this.hostEl = document.createElement('div');
     this.hostEl.className = 'flipbook-host';
@@ -94,8 +100,8 @@ export class FlipbookController {
     });
 
     const minSingleWidth = forceSingle
-      ? Math.max(260, Math.round(targetBookWidth * 0.7))
-      : Math.min(260, Math.round(targetBookWidth * 0.35));
+      ? Math.max(220, Math.round(this.baseWidth * 0.7))
+      : Math.min(260, Math.round(this.baseWidth * 0.35));
 
     this.pageFlip = new PageFlip(this.hostEl, {
       width: baseWidth,

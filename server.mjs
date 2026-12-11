@@ -153,11 +153,15 @@ const server = http.createServer(async (req, res) => {
   }
 
   // Direct shortcut for KGS Industry Guide Handbook flipbook
-  if (req.method === 'GET' && (reqPath === '/handbook' || reqPath === '/handbook/')) {
+  if ((req.method === 'GET' || req.method === 'HEAD') && (reqPath === '/handbook' || reqPath === '/handbook/')) {
     const handbookPath = path.join(__dirname, 'KGS-INDUSTRY-GUIDE-HANDBOOK.html');
     if (fs.existsSync(handbookPath)) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      fs.createReadStream(handbookPath).pipe(res);
+      if (req.method === 'HEAD') {
+        res.end();
+      } else {
+        fs.createReadStream(handbookPath).pipe(res);
+      }
       return;
     }
   }

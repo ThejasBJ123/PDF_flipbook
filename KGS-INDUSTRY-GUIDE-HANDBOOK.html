@@ -2,30 +2,32 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Industry Experience Guide — Kaizentrix Global Solutions</title>
   <style>
     :root {
-      --bg: radial-gradient(circle at 50% 42%, #232836 0%, #0d0f14 78%);
-      --surface: rgba(23, 27, 36, 0.9);
-      --surface-solid: #181c25;
-      --border: rgba(255, 255, 255, 0.12);
+      --bg: radial-gradient(circle at 50% 42%, #242b3a 0%, #0c0e14 80%);
+      --surface: rgba(20, 24, 33, 0.84);
+      --surface-solid: #161a23;
+      --border: rgba(255, 255, 255, 0.11);
       --border-strong: rgba(255, 255, 255, 0.2);
-      --text: #f4f1ea;
-      --muted: #9ea7b6;
+      --text: #f5f2eb;
+      --muted: #9da6b6;
       --accent: #e0a458;
-      --accent-strong: #f0b96e;
+      --accent-strong: #f2be74;
       --accent-ink: #141210;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       height: 100%;
       width: 100%;
       overflow: hidden;
-      background: #0d0f14;
+      background: #0c0e14;
       background-image: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
     /* Instant First-Paint Startup Loader */
@@ -33,13 +35,13 @@
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: #0d0f14;
+      background: #0c0e14;
       background-image: var(--bg);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
-      transition: opacity 0.32s ease, visibility 0.32s ease;
+      transition: opacity 0.38s var(--ease-out), visibility 0.38s var(--ease-out);
     }
     .startup-loader.is-done {
       opacity: 0;
@@ -49,23 +51,28 @@
     .loader-card {
       width: 100%;
       max-width: 340px;
-      background: rgba(23, 27, 36, 0.92);
+      background: rgba(22, 26, 35, 0.92);
       border: 1px solid var(--border-strong);
-      border-radius: 20px;
-      padding: 26px 24px;
+      border-radius: 22px;
+      padding: 28px 24px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(18px);
     }
     .loader-logo {
-      width: 140px;
+      width: 144px;
       height: auto;
       margin: 0 auto 14px;
       background: #ffffff;
       padding: 8px 12px;
       border-radius: 12px;
       display: block;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      animation: pulseBook 1.8s ease-in-out infinite;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+      animation: pulseBook 2s ease-in-out infinite;
+    }
+    @keyframes pulseBook {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
     }
     .loader-company {
       font-size: 11px;
@@ -75,12 +82,8 @@
       color: var(--accent);
       margin-bottom: 4px;
     }
-    @keyframes pulseBook {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-    }
     .loader-title {
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 650;
       margin-bottom: 6px;
       white-space: nowrap;
@@ -88,12 +91,12 @@
       text-overflow: ellipsis;
     }
     .loader-pct {
-      font-size: 32px;
+      font-size: 34px;
       font-weight: 800;
-      color: var(--accent);
+      color: var(--accent-strong);
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
-      margin: 6px 0 10px;
+      margin: 6px 0 8px;
     }
     .loader-sub {
       font-size: 12px;
@@ -108,11 +111,11 @@
       overflow: hidden;
     }
     .loader-fill {
-      width: 4%;
+      width: 5%;
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--accent), var(--accent-strong));
-      transition: width 0.14s ease-out;
+      transition: width 0.16s var(--ease-out);
     }
 
     .app {
@@ -131,10 +134,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 18px;
+      padding: 10px 20px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       z-index: 20;
     }
     .brand {
@@ -149,16 +153,17 @@
       max-width: 84px;
       background: #ffffff;
       padding: 3px 6px;
-      border-radius: 8px;
+      border-radius: 9px;
       object-fit: contain;
       display: block;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
     .brand-copy {
       display: flex;
       flex-direction: column;
       min-width: 0;
-      line-height: 1.15;
+      line-height: 1.18;
     }
     .brand-company {
       font-size: 11px;
@@ -197,7 +202,7 @@
       color: var(--muted);
     }
 
-    /* Main Stage */
+    /* Main Stage & Smooth Pinch-Zoom Container */
     .stage {
       flex: 1 1 auto;
       min-height: 0;
@@ -205,23 +210,35 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px 68px 82px;
+      padding: 16px 68px 84px;
       overflow: auto;
+      overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      background: radial-gradient(circle at 50% 48%, rgba(224, 164, 88, 0.06), transparent 62%);
     }
     .stage.is-zoomed {
       align-items: flex-start;
       justify-content: flex-start;
-      padding: 18px 24px 96px;
+      touch-action: pan-x pan-y;
+    }
+    .zoom-spacer {
+      position: relative;
+      margin: auto;
+      flex-shrink: 0;
+      transition: width 0.22s var(--ease-out), height 0.22s var(--ease-out);
+    }
+    .zoom-spacer.is-pinching {
+      transition: none;
     }
     .book-stage {
-      margin: auto;
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transform: translateZ(0);
+      transform-origin: 0 0;
       will-change: transform;
+      transition: transform 0.22s var(--ease-out);
+    }
+    .zoom-spacer.is-pinching .book-stage {
+      transition: none;
     }
     .flipbook-host {
       width: 100%;
@@ -231,7 +248,7 @@
       background: #ffffff;
       overflow: hidden;
       user-select: none;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
       will-change: transform;
     }
     .book-page img {
@@ -271,15 +288,16 @@
       height: 44px;
       border-radius: 50%;
       border: 1px solid var(--border-strong);
-      background: rgba(23, 27, 36, 0.84);
+      background: rgba(20, 24, 33, 0.82);
       color: var(--text);
       display: grid;
       place-items: center;
       cursor: pointer;
       z-index: 22;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      transition: transform 0.18s var(--ease-out), background 0.18s ease, color 0.18s ease, opacity 0.18s ease;
     }
     .side-nav:hover:not(:disabled) {
       background: var(--accent);
@@ -288,7 +306,7 @@
       transform: translateY(-50%) scale(1.06);
     }
     .side-nav:active:not(:disabled) {
-      transform: translateY(-50%) scale(0.95);
+      transform: translateY(-50%) scale(0.94);
     }
     .side-nav:disabled { opacity: 0.22; cursor: not-allowed; }
     .side-nav.prev { left: 16px; }
@@ -306,9 +324,10 @@
       background: var(--surface);
       border: 1px solid var(--border-strong);
       padding: 6px 12px;
-      border-radius: 16px;
-      backdrop-filter: blur(16px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      border-radius: 18px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.58);
       z-index: 25;
       max-width: calc(100vw - 20px);
     }
@@ -328,14 +347,14 @@
       gap: 5px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s var(--ease-out);
     }
     .ctrl-btn:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.14);
       border-color: var(--border-strong);
     }
     .ctrl-btn:active:not(:disabled) {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
     .ctrl-btn.is-active {
       background: rgba(224, 164, 88, 0.2);
@@ -377,26 +396,37 @@
       position: fixed;
       inset: 0;
       background: rgba(8, 10, 14, 0.72);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 40;
-      transition: opacity 0.2s ease;
+      opacity: 1;
+      transition: opacity 0.22s var(--ease-out), visibility 0.22s var(--ease-out);
     }
-    .drawer.hidden { display: none; }
+    .drawer.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
     .drawer-card {
       width: 100%;
       max-width: 760px;
       max-height: 82dvh;
       background: var(--surface-solid);
       border: 1px solid var(--border-strong);
-      border-radius: 18px;
+      border-radius: 20px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+      transform: translateY(0) scale(1);
+      transition: transform 0.24s var(--ease-out);
+    }
+    .drawer.hidden .drawer-card {
+      transform: translateY(16px) scale(0.98);
     }
     .drawer-head {
       padding: 14px 18px;
@@ -420,9 +450,9 @@
       padding: 6px;
       cursor: pointer;
       text-align: center;
-      transition: border-color 0.15s ease, transform 0.15s ease;
+      transition: border-color 0.16s ease, transform 0.16s var(--ease-out);
     }
-    .thumb:hover { transform: translateY(-1px); }
+    .thumb:hover { transform: translateY(-2px); border-color: var(--border-strong); }
     .thumb.is-current {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(224, 164, 88, 0.25);
@@ -445,7 +475,8 @@
       .brand-company { font-size: 10px; }
       header h1 { font-size: 13px; }
       .hint-pill { display: none; }
-      .stage { padding: 8px 46px 118px; }
+      .stage { padding: 8px 46px 116px; }
+      .stage.is-zoomed { padding: 12px 12px 116px; }
       .side-nav {
         width: 38px;
         height: 38px;
@@ -463,7 +494,7 @@
         justify-content: center;
         padding: 6px 8px;
         gap: 6px 8px;
-        border-radius: 14px;
+        border-radius: 16px;
       }
       .ctrl-btn {
         height: 36px;
@@ -474,6 +505,12 @@
       .sep { display: none; }
       .desktop-only { display: none !important; }
       .page-jump span.lbl { display: none; }
+      .drawer { padding: 0; align-items: flex-end; }
+      .drawer-card {
+        max-width: none;
+        max-height: 76dvh;
+        border-radius: 20px 20px 0 0;
+      }
       .drawer-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
@@ -507,7 +544,7 @@
         </div>
       </div>
       <div class="header-meta">
-        <span class="hint-pill">Drag any corner or swipe to flip pages</span>
+        <span class="hint-pill">Drag corners or pinch with 2 fingers to zoom</span>
         <span class="badge" id="meta">12 pages</span>
       </div>
     </header>
@@ -516,7 +553,9 @@
       <button class="side-nav prev" id="sidePrevBtn" aria-label="Previous page">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
-      <div class="book-stage" id="bookStage"></div>
+      <div class="zoom-spacer" id="zoomSpacer">
+        <div class="book-stage" id="bookStage"></div>
+      </div>
       <button class="side-nav next" id="sideNextBtn" aria-label="Next page">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
@@ -591,12 +630,15 @@
     let singlePage = window.innerWidth <= 820;
     let currentIndex = 0;
     let zoom = 1;
+    let baseBookW = 400;
+    let baseBookH = 560;
     let soundOn = true;
     let pageFlip = null;
     let audioCtx = null;
 
     const startupLoader = document.getElementById('startupLoader');
     const stage = document.getElementById('stage');
+    const zoomSpacer = document.getElementById('zoomSpacer');
     const bookStage = document.getElementById('bookStage');
     const meta = document.getElementById('meta');
     const prevBtn = document.getElementById('prevBtn');
@@ -670,14 +712,41 @@
       modeBtn.textContent = singlePage ? '1-Page' : '2-Page';
       modeBtn.classList.toggle('is-active', !singlePage);
       zoomResetBtn.textContent = Math.round(zoom * 100) + '%';
-      zoomResetBtn.classList.toggle('is-active', zoom !== 1);
+      zoomResetBtn.classList.toggle('is-active', Math.abs(zoom - 1) > 0.02);
       zoomOutBtn.disabled = zoom <= 0.8;
-      zoomInBtn.disabled = zoom >= 2.2;
+      zoomInBtn.disabled = zoom >= 2.8;
       soundBtn.classList.toggle('is-active', soundOn);
 
       drawerGrid.querySelectorAll('.thumb').forEach((el, idx) => {
         el.classList.toggle('is-current', idx === currentIndex);
       });
+    }
+
+    function applyZoomTransform(nextZoom, centerAnchor = null) {
+      const prevZoom = zoom;
+      zoom = Math.max(0.8, Math.min(2.8, Number(nextZoom.toFixed(3))));
+      const scaledW = Math.round(baseBookW * zoom);
+      const scaledH = Math.round(baseBookH * zoom);
+
+      zoomSpacer.style.width = scaledW + 'px';
+      zoomSpacer.style.height = scaledH + 'px';
+      bookStage.style.transform = 'scale(' + zoom + ')';
+      stage.classList.toggle('is-zoomed', zoom > 1.03);
+
+      // Keep focal point stable when zooming into a page
+      if (centerAnchor && zoom > 1.02 && prevZoom !== zoom) {
+        const ratio = zoom / prevZoom;
+        const rect = stage.getBoundingClientRect();
+        const offsetX = centerAnchor.x - rect.left + stage.scrollLeft;
+        const offsetY = centerAnchor.y - rect.top + stage.scrollTop;
+        stage.scrollLeft = Math.max(0, offsetX * ratio - (centerAnchor.x - rect.left));
+        stage.scrollTop = Math.max(0, offsetY * ratio - (centerAnchor.y - rect.top));
+      } else if (zoom <= 1.03) {
+        stage.scrollLeft = 0;
+        stage.scrollTop = 0;
+      }
+
+      syncUi();
     }
 
     function preloadPagesWithProgress() {
@@ -720,24 +789,26 @@
       const forceSingle = singlePage || PAGES.length === 1 || isMobile;
 
       const stageRect = stage.getBoundingClientRect();
-      const padH = isMobile ? 114 : 98;
+      const padH = isMobile ? 116 : 98;
       const padW = isMobile ? 92 : 138;
-      const availH = Math.max(260, (stageRect.height || window.innerHeight - 130) - padH) * zoom;
-      const availW = Math.max(220, (stageRect.width || window.innerWidth - 40) - padW) * zoom;
-
-      stage.classList.toggle('is-zoomed', zoom > 1);
+      const availH = Math.max(260, (stageRect.height || window.innerHeight - 130) - padH);
+      const availW = Math.max(220, (stageRect.width || window.innerWidth - 40) - padW);
 
       let targetW;
       if (forceSingle) {
-        const hFit = Math.min(availH, 760 * zoom);
-        targetW = Math.round(Math.min(hFit * aspect, availW, 740 * zoom));
+        const hFit = Math.min(availH, 760);
+        targetW = Math.round(Math.min(hFit * aspect, availW, 740));
       } else {
-        const hFit = Math.min(availH, 740 * zoom);
-        targetW = Math.round(Math.min(hFit * aspect * 2, availW, 1340 * zoom));
+        const hFit = Math.min(availH, 740);
+        targetW = Math.round(Math.min(hFit * aspect * 2, availW, 1340));
       }
 
-      bookStage.style.width = Math.max(220, targetW) + 'px';
-      bookStage.style.height = Math.max(260, Math.round(availH)) + 'px';
+      baseBookW = Math.max(220, targetW);
+      baseBookH = Math.max(260, Math.round(availH));
+
+      bookStage.style.width = baseBookW + 'px';
+      bookStage.style.height = baseBookH + 'px';
+      applyZoomTransform(zoom);
 
       const host = document.createElement('div');
       host.className = 'flipbook-host';
@@ -760,8 +831,8 @@
       });
 
       const minSingleWidth = forceSingle
-        ? Math.max(200, Math.round(targetW * 0.7))
-        : Math.min(240, Math.round(targetW * 0.35));
+        ? Math.max(200, Math.round(baseBookW * 0.7))
+        : Math.min(240, Math.round(baseBookW * 0.35));
 
       pageFlip = new window.St.PageFlip(host, {
         width: baseWidth,
@@ -776,7 +847,7 @@
         mobileScrollSupport: false,
         usePortrait: true,
         swipeDistance: 22,
-        flippingTime: 560,
+        flippingTime: 540,
         startPage: Math.max(0, Math.min(startPage, PAGES.length - 1)),
         drawShadow: true,
         showPageCorners: true,
@@ -797,6 +868,103 @@
         syncUi();
       });
     }
+
+    // Two-finger Pinch-to-Zoom + Double-Tap Zoom + Smooth 1-Finger Pan while zoomed
+    let pinchActive = false;
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+    let pinchRaf = null;
+    let lastTapTime = 0;
+
+    function getTouchDistance(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+
+    function getTouchMidpoint(t1, t2) {
+      return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
+    }
+
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches.length >= 2) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        pinchActive = true;
+        pinchStartDist = Math.max(10, getTouchDistance(e.touches[0], e.touches[1]));
+        pinchStartZoom = zoom;
+        zoomSpacer.classList.add('is-pinching');
+        return;
+      }
+
+      if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - lastTapTime < 280) {
+          lastTapTime = 0;
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          const touch = e.touches[0];
+          const nextZoom = zoom > 1.15 ? 1 : 1.8;
+          applyZoomTransform(nextZoom, { x: touch.clientX, y: touch.clientY });
+          return;
+        }
+        lastTapTime = now;
+
+        // While zoomed in, let 1-finger drag pan natively without triggering page flips
+        if (zoom > 1.03) {
+          e.stopImmediatePropagation();
+        }
+      }
+    }, { capture: true, passive: false });
+
+    stage.addEventListener('touchmove', (e) => {
+      if (e.touches.length >= 2) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        if (!pinchActive) {
+          pinchActive = true;
+          pinchStartDist = Math.max(10, getTouchDistance(e.touches[0], e.touches[1]));
+          pinchStartZoom = zoom;
+          zoomSpacer.classList.add('is-pinching');
+        }
+        const dist = getTouchDistance(e.touches[0], e.touches[1]);
+        const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
+        const targetZoom = Math.max(0.8, Math.min(2.8, pinchStartZoom * (dist / pinchStartDist)));
+
+        if (!pinchRaf) {
+          pinchRaf = requestAnimationFrame(() => {
+            pinchRaf = null;
+            applyZoomTransform(targetZoom, mid);
+          });
+        }
+        return;
+      }
+
+      if (pinchActive || zoom > 1.03) {
+        e.stopImmediatePropagation();
+      }
+    }, { capture: true, passive: false });
+
+    stage.addEventListener('touchend', (e) => {
+      if (pinchActive && e.touches.length < 2) {
+        e.stopImmediatePropagation();
+        pinchActive = false;
+        zoomSpacer.classList.remove('is-pinching');
+        if (zoom > 0.92 && zoom < 1.06) {
+          applyZoomTransform(1);
+        }
+        return;
+      }
+      if (zoom > 1.03) {
+        e.stopImmediatePropagation();
+      }
+    }, { capture: true });
+
+    // Ctrl + Wheel zoom on desktop trackpad/mouse
+    stage.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.14 : -0.14;
+      applyZoomTransform(zoom + delta, { x: e.clientX, y: e.clientY });
+    }, { passive: false });
 
     function buildDrawer() {
       drawerGrid.innerHTML = '';
@@ -829,14 +997,9 @@
       pageInput.blur();
     };
 
-    function applyZoom(nextZoom) {
-      zoom = Math.max(0.8, Math.min(2.2, Number(nextZoom.toFixed(2))));
-      mountFlipbook(currentIndex);
-    }
-
-    zoomOutBtn.onclick = () => applyZoom(zoom - 0.2);
-    zoomResetBtn.onclick = () => applyZoom(1);
-    zoomInBtn.onclick = () => applyZoom(zoom + 0.2);
+    zoomOutBtn.onclick = () => applyZoomTransform(zoom - 0.2);
+    zoomResetBtn.onclick = () => applyZoomTransform(1);
+    zoomInBtn.onclick = () => applyZoomTransform(zoom + 0.2);
 
     modeBtn.onclick = () => {
       singlePage = !singlePage;
@@ -883,7 +1046,7 @@
       buildDrawer();
       mountFlipbook(0, () => {
         window.__setLoaderPct && window.__setLoaderPct(100, 'Ready!');
-        setTimeout(() => startupLoader.classList.add('is-done'), 160);
+        setTimeout(() => startupLoader.classList.add('is-done'), 180);
       });
     });
   </script>

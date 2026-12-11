@@ -479,12 +479,26 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 
 .stage-scroll.is-zoomed {
   align-items: flex-start;
   justify-content: flex-start;
+  touch-action: pan-x pan-y;
+}
+
+.zoom-spacer {
+  position: relative;
+  margin: auto;
+  flex-shrink: 0;
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), height 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zoom-spacer.is-pinching {
+  transition: none;
 }
 
 .book-stage {
@@ -492,9 +506,13 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: auto;
-  transform: translateZ(0);
+  transform-origin: 0 0;
   will-change: transform;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zoom-spacer.is-pinching .book-stage {
+  transition: none;
 }
 
 .flipbook-host {
@@ -1010,7 +1028,7 @@ body {
     grid-template-columns: 1fr;
   }
   .stage-area {
-    padding: 8px 46px 108px;
+    padding: 8px 46px 116px;
   }
   .stage-nav {
     width: 38px;
