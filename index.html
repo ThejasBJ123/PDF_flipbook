@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FolioFlip — PDF, Image & Document to 3D Flipbook</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171a21'/%3E%3Cpath d='M7 8.5C7 7.67 7.67 7 8.5 7H15v18H8.5A1.5 1.5 0 0 1 7 23.5v-15Zm10-1.5h6.5c.83 0 1.5.67 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5H17V7Z' fill='%23e0a458'/%3E%3C/svg%3E" />
+</head>
+<body data-backdrop="studio">
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar__left">
+        <button id="brandHomeBtn" class="brand" title="Return to Upload / Home">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 6.5A2.5 2.5 0 0 1 4.5 4H12v16H4.5A2.5 2.5 0 0 1 2 17.5v-11Z"/>
+              <path d="M12 4h7.5A2.5 2.5 0 0 1 22 6.5v11a2.5 2.5 0 0 1-2.5 2.5H12V4Z"/>
+            </svg>
+          </span>
+          <span class="brand__text">
+            <strong>FolioFlip</strong>
+            <small>3D Flipbook Studio</small>
+          </span>
+        </button>
+
+        <div id="docMetaPill" class="doc-pill hidden">
+          <span id="docTitleText" class="doc-pill__name" title="Click to rename flipbook" style="cursor: pointer;">Untitled</span>
+          <span class="doc-pill__sep">•</span>
+          <span id="docPagesCount">0 pages</span>
+        </div>
+      </div>
+
+      <div class="topbar__actions">
+        <div class="backdrop-picker" title="Stage backdrop">
+          <button class="swatch is-active" data-bg="studio" aria-label="Studio Dark backdrop"></button>
+          <button class="swatch" data-bg="linen" aria-label="Warm Linen backdrop"></button>
+          <button class="swatch" data-bg="midnight" aria-label="Midnight Blue backdrop"></button>
+          <button class="swatch" data-bg="paper" aria-label="Light Gallery backdrop"></button>
+        </div>
+
+        <button id="sampleBtn" class="btn btn--ghost" title="Load built-in interactive sample flipbook">
+          Sample Book
+        </button>
+
+        <label class="btn btn--secondary" for="addFilesInput" id="addFilesLabel">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>Upload Files</span>
+        </label>
+        <input
+          id="addFilesInput"
+          type="file"
+          multiple
+          accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.txt,.md,.csv,.json,application/pdf,image/*"
+          hidden
+        />
+
+        <button id="codeModalBtn" class="btn btn--ghost hidden" title="View & copy frontend flipbook HTML code">
+          &lt;/&gt; Get Code
+        </button>
+
+        <button id="shareLinkBtn" class="btn btn--secondary hidden" title="Create a shareable flipbook link">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+          <span>Share Link</span>
+        </button>
+
+        <button id="exportHtmlBtn" class="btn btn--primary hidden" title="Download standalone interactive HTML flipbook">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Export HTML</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Upload Landing View -->
+      <section id="uploadView" class="upload-view">
+        <div class="hero-copy">
+          <span class="eyebrow">100% Frontend · Zero Server Upload</span>
+          <h1>Turn any PDF, PNG, JPG, or document into a tactile 3D flipbook.</h1>
+          <p>
+            Drop a multi-page PDF, a batch of images, or text/markdown documents below.
+            Everything converts locally in your browser with realistic corner-drag page turns and one-click HTML export.
+          </p>
+        </div>
+
+        <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Upload PDF, images, or documents">
+          <input
+            id="mainFileInput"
+            type="file"
+            multiple
+            accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.txt,.md,.csv,.json,application/pdf,image/*"
+            hidden
+          />
+          <div class="dropzone__icon">
+            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <path d="M12 18v-6"/>
+              <path d="m9 15 3-3 3 3"/>
+            </svg>
+          </div>
+          <h2>Drop your PDF, images, or documents here</h2>
+          <p class="dropzone__sub">or click to browse from your device (supports multi-file selection)</p>
+
+          <div class="format-badges">
+            <span>PDF</span>
+            <span>PNG</span>
+            <span>JPG / JPEG</span>
+            <span>WEBP / SVG / GIF</span>
+            <span>TXT / MD</span>
+          </div>
+
+          <div class="dropzone__actions">
+            <button type="button" id="browseTriggerBtn" class="btn btn--primary btn--lg">
+              Choose Files to Convert
+            </button>
+            <button type="button" id="heroSampleBtn" class="btn btn--secondary btn--lg">
+              Try Sample Flipbook
+            </button>
+          </div>
+        </div>
+
+        <!-- Pre-conversion Options -->
+        <div class="options-strip">
+          <label class="opt-item">
+            <span>Render Quality</span>
+            <select id="qualitySelect">
+              <option value="1.5">Standard (1.5x · Fast)</option>
+              <option value="2" selected>Crisp HD (2.0x · Recommended)</option>
+              <option value="2.5">Ultra Print (2.5x)</option>
+            </select>
+          </label>
+
+          <label class="opt-item">
+            <span>Binding Style</span>
+            <select id="bindingSelect">
+              <option value="hard" selected>Hardcover Front &amp; Back</option>
+              <option value="soft">Softcover Magazine</option>
+            </select>
+          </label>
+
+          <label class="opt-item">
+            <span>Initial View</span>
+            <select id="initialLayoutSelect">
+              <option value="spread" selected>2-Page Book Spread</option>
+              <option value="single">Single Page Reader</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Flipbook Reader View -->
+      <section id="readerView" class="reader-view hidden">
+        <!-- Collapsible Page Organizer Drawer -->
+        <aside id="thumbsDrawer" class="thumbs-drawer hidden">
+          <div class="thumbs-drawer__head">
+            <div>
+              <h3>Pages</h3>
+              <small>Click to jump · Reorder or rotate</small>
+            </div>
+            <div class="thumbs-drawer__head-actions">
+              <label for="appendFilesInput" class="btn btn--xs btn--secondary" title="Append more PDF or image pages">+ Add</label>
+              <input
+                id="appendFilesInput"
+                type="file"
+                multiple
+                accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.svg,.txt,.md,.csv,.json,application/pdf,image/*"
+                hidden
+              />
+              <button id="closeThumbsBtn" class="icon-btn" title="Close drawer">&times;</button>
+            </div>
+          </div>
+          <div id="thumbsList" class="thumbs-list"></div>
+        </aside>
+
+        <!-- Interactive 3D Book Stage -->
+        <div class="stage-area" id="stageArea">
+          <button id="stagePrevArrow" class="stage-nav stage-nav--prev" title="Previous page (Left Arrow)" aria-label="Previous page">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+
+          <div class="stage-scroll" id="stageScroll">
+            <div id="bookStage" class="book-stage"></div>
+          </div>
+
+          <button id="stageNextArrow" class="stage-nav stage-nav--next" title="Next page (Right Arrow)" aria-label="Next page">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+
+          <div class="stage-hint" id="stageHint">
+            Tip: Drag any page corner to flip, or use ← / → arrow keys
+          </div>
+        </div>
+
+        <!-- Floating Bottom Control Dock -->
+        <footer class="control-dock">
+          <div class="dock-group">
+            <button id="firstPageBtn" class="icon-btn" title="First page">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/>
+              </svg>
+            </button>
+            <button id="prevPageBtn" class="icon-btn" title="Previous page">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+            </button>
+
+            <form id="pageJumpForm" class="page-counter">
+              <span>Page</span>
+              <input id="pageInput" type="number" min="1" value="1" aria-label="Current page number" />
+              <span id="pageTotalLabel">/ 1</span>
+            </form>
+
+            <button id="nextPageBtn" class="icon-btn" title="Next page">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <button id="lastPageBtn" class="icon-btn" title="Last page">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="dock-divider"></div>
+
+          <div class="dock-group">
+            <button id="zoomOutBtn" class="icon-btn" title="Zoom out">−</button>
+            <button id="zoomResetBtn" class="pill-btn" title="Reset zoom">100%</button>
+            <button id="zoomInBtn" class="icon-btn" title="Zoom in">+</button>
+          </div>
+
+          <div class="dock-divider"></div>
+
+          <div class="dock-group">
+            <button id="toggleSpreadBtn" class="pill-btn" title="Toggle 2-Page Spread / Single Page">
+              2-Page Spread
+            </button>
+            <button id="toggleCoverBtn" class="pill-btn is-active" title="Toggle Hardcover">
+              Hardcover
+            </button>
+            <button id="toggleSoundBtn" class="icon-btn is-active" title="Toggle page flip sound">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </button>
+            <button id="toggleThumbsBtn" class="pill-btn" title="Organize & jump to pages">
+              Pages
+            </button>
+            <button id="fullscreenBtn" class="icon-btn" title="Toggle Fullscreen">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+              </svg>
+            </button>
+          </div>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- Conversion Progress Overlay -->
+  <div id="progressOverlay" class="overlay hidden" role="status" aria-live="polite">
+    <div class="progress-card">
+      <div class="progress-card__preview">
+        <img id="progressPreviewImg" alt="" />
+      </div>
+      <div class="progress-card__body">
+        <span class="eyebrow">Converting Document</span>
+        <h3 id="progressTitle">Preparing pages…</h3>
+        <p id="progressDetail">Rendering directly inside your browser</p>
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-bar__fill" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Get Code Modal -->
+  <div id="codeModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="codeModalTitle">
+    <div class="modal-card">
+      <div class="modal-card__head">
+        <div>
+          <h3 id="codeModalTitle">Standalone Frontend Flipbook Code</h3>
+          <p>Copy this complete HTML/CSS/JS flipbook code with your converted pages embedded, or download the file.</p>
+        </div>
+        <button id="closeCodeModalBtn" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <textarea id="codeOutputArea" class="code-area" readonly spellcheck="false"></textarea>
+      <div class="modal-card__foot">
+        <button id="copyCodeBtn" class="btn btn--secondary">Copy HTML Code</button>
+        <button id="modalDownloadBtn" class="btn btn--primary">Download flipbook.html</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Link Modal -->
+  <div id="shareModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-card modal-card--narrow">
+      <div class="modal-card__head">
+        <div>
+          <h3 id="shareModalTitle">Shareable Flipbook Link</h3>
+          <p>Anyone on your device or same Wi-Fi/LAN network can open this flipbook directly via the link below.</p>
+        </div>
+        <button id="closeShareModalBtn" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="share-field">
+        <label for="shareLocalInput">Direct Link (this browser / device)</label>
+        <div class="share-row">
+          <input id="shareLocalInput" type="text" readonly />
+          <button id="copyLocalShareBtn" class="btn btn--primary">Copy Link</button>
+          <a id="openShareLink" class="btn btn--secondary" target="_blank" rel="noopener">Open</a>
+        </div>
+      </div>
+
+      <div id="shareLanField" class="share-field hidden">
+        <label for="shareLanInput">Same-Wi-Fi / Network Link (for other phones &amp; laptops)</label>
+        <div class="share-row">
+          <input id="shareLanInput" type="text" readonly />
+          <button id="copyLanShareBtn" class="btn btn--secondary">Copy Network Link</button>
+        </div>
+      </div>
+
+      <div class="share-note">
+        <strong>Need a public internet link?</strong> Local links work while this server is running. For a permanent public URL anyone on the internet can open, click <strong>Export HTML</strong> and upload the downloaded file to a static host (e.g., Netlify Drop, Cloudflare Pages, or GitHub Pages).
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="toast hidden" role="alert"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

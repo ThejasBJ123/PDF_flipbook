@@ -1,0 +1,5 @@
+node_modules/
+FolioFlip-Project.zip
+.netlify/
+.DS_Store
+*.log
