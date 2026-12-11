@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: folioflip-pdf-flipbook
+    name: kgs-industry-experience-guide
     runtime: node
     plan: free
     buildCommand: npm install
