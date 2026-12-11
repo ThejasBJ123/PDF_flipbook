@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>FolioFlip — PDF, Image & Document to 3D Flipbook</title>
+  <title>Kaizentrix Global Solutions — Industry Experience Guide</title>
   <link rel="stylesheet" href="./src/styles.css" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171a21'/%3E%3Cpath d='M7 8.5C7 7.67 7.67 7 8.5 7H15v18H8.5A1.5 1.5 0 0 1 7 23.5v-15Zm10-1.5h6.5c.83 0 1.5.67 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5H17V7Z' fill='%23e0a458'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/jpeg" href="./assets/kgs-logo.jpg" />
 </head>
 <body data-backdrop="studio">
   <div class="app-shell">
@@ -13,15 +13,10 @@
     <header class="topbar">
       <div class="topbar__left">
         <button id="brandHomeBtn" class="brand" title="Return to Upload / Home">
-          <span class="brand__mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M2 6.5A2.5 2.5 0 0 1 4.5 4H12v16H4.5A2.5 2.5 0 0 1 2 17.5v-11Z"/>
-              <path d="M12 4h7.5A2.5 2.5 0 0 1 22 6.5v11a2.5 2.5 0 0 1-2.5 2.5H12V4Z"/>
-            </svg>
-          </span>
+          <img class="brand__logo-img" src="./assets/kgs-logo.jpg" alt="Kaizentrix Global Solutions logo" />
           <span class="brand__text">
-            <strong>FolioFlip</strong>
-            <small>3D Flipbook Studio</small>
+            <strong>Kaizentrix Global Solutions</strong>
+            <small>Industry Experience Guide</small>
           </span>
         </button>
 
@@ -86,7 +81,7 @@
       <!-- Upload Landing View -->
       <section id="uploadView" class="upload-view">
         <div class="hero-copy">
-          <span class="eyebrow">100% Frontend · Zero Server Upload</span>
+          <span class="eyebrow">Kaizentrix Global Solutions · Industry Experience Guide</span>
           <h1>Turn any PDF, PNG, JPG, or document into a tactile 3D flipbook.</h1>
           <p>
             Drop a multi-page PDF, a batch of images, or text/markdown documents below.
@@ -125,7 +120,10 @@
             <button type="button" id="browseTriggerBtn" class="btn btn--primary btn--lg">
               Choose Files to Convert
             </button>
-            <button type="button" id="heroSampleBtn" class="btn btn--secondary btn--lg">
+            <a href="/handbook" class="btn btn--secondary btn--lg" onclick="event.stopPropagation()">
+              Open Industry Experience Guide
+            </a>
+            <button type="button" id="heroSampleBtn" class="btn btn--ghost btn--lg">
               Try Sample Flipbook
             </button>
           </div>

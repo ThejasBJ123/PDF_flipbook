@@ -1,11 +1,12 @@
 import { PAGE_FLIP_RUNTIME } from './pageFlipRuntime.js';
+import { COMPANY_NAME, GUIDE_TITLE, COMPANY_LOGO_DATA_URL } from './brandConfig.js';
 
 /**
  * Build a self-contained single-file HTML flipbook containing all converted pages
  * with full StPageFlip 3D corner-curl physics, startup percentage loader,
- * mobile + desktop side arrows, and GPU-smooth rendering.
+ * Kaizentrix Global Solutions branding, mobile + desktop side arrows, and zoom controls.
  */
-export function buildStandaloneHtml(pages, title = 'My Flipbook') {
+export function buildStandaloneHtml(pages, title = GUIDE_TITLE) {
   const safeTitle = String(title).replace(/[<>&"]/g, (ch) => ({
     '<': '&lt;',
     '>': '&gt;',
@@ -27,7 +28,7 @@ export function buildStandaloneHtml(pages, title = 'My Flipbook') {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>${safeTitle} — Flipbook</title>
+  <title>${safeTitle} — ${COMPANY_NAME}</title>
   <style>
     :root {
       --bg: radial-gradient(circle at 50% 42%, #232836 0%, #0d0f14 78%);
@@ -80,16 +81,24 @@ export function buildStandaloneHtml(pages, title = 'My Flipbook') {
       text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
     }
-    .loader-icon {
-      width: 48px;
-      height: 48px;
+    .loader-logo {
+      width: 140px;
+      height: auto;
       margin: 0 auto 14px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--accent-strong), #c57f33);
-      color: var(--accent-ink);
-      display: grid;
-      place-items: center;
-      animation: pulseBook 1.4s ease-in-out infinite;
+      background: #ffffff;
+      padding: 8px 12px;
+      border-radius: 12px;
+      display: block;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      animation: pulseBook 1.8s ease-in-out infinite;
+    }
+    .loader-company {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
     }
     @keyframes pulseBook {
       0%, 100% { transform: scale(1); }
@@ -159,15 +168,31 @@ export function buildStandaloneHtml(pages, title = 'My Flipbook') {
       gap: 10px;
       min-width: 0;
     }
-    .brand-icon {
-      width: 30px;
-      height: 30px;
+    .brand-logo {
+      height: 36px;
+      width: auto;
+      max-width: 84px;
+      background: #ffffff;
+      padding: 3px 6px;
       border-radius: 8px;
-      background: linear-gradient(135deg, var(--accent-strong), #c57f33);
-      color: var(--accent-ink);
-      display: grid;
-      place-items: center;
+      object-fit: contain;
+      display: block;
       flex-shrink: 0;
+    }
+    .brand-copy {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.15;
+    }
+    .brand-company {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     header h1 {
       font-size: 15px;
@@ -440,8 +465,10 @@ export function buildStandaloneHtml(pages, title = 'My Flipbook') {
 
     /* Mobile Responsive Overrides */
     @media (max-width: 820px) {
-      header { padding: 9px 12px; }
-      header h1 { font-size: 13.5px; }
+      header { padding: 8px 12px; }
+      .brand-logo { height: 28px; padding: 2px 5px; }
+      .brand-company { font-size: 10px; }
+      header h1 { font-size: 13px; }
       .hint-pill { display: none; }
       .stage { padding: 8px 46px 118px; }
       .side-nav {
@@ -484,12 +511,8 @@ export function buildStandaloneHtml(pages, title = 'My Flipbook') {
   <!-- First-paint Startup Loader -->
   <div class="startup-loader" id="startupLoader" role="status" aria-live="polite">
     <div class="loader-card">
-      <div class="loader-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1">
-          <path d="M2 6.5A2.5 2.5 0 0 1 4.5 4H12v16H4.5A2.5 2.5 0 0 1 2 17.5v-11Z"/>
-          <path d="M12 4h7.5A2.5 2.5 0 0 1 22 6.5v11a2.5 2.5 0 0 1-2.5 2.5H12V4Z"/>
-        </svg>
-      </div>
+      <img class="loader-logo" src="${COMPANY_LOGO_DATA_URL}" alt="${COMPANY_NAME} logo" />
+      <div class="loader-company">${COMPANY_NAME}</div>
       <div class="loader-title">${safeTitle}</div>
       <div class="loader-pct" id="loaderPct">0%</div>
       <div class="loader-sub" id="loaderSub">Loading flipbook pages…</div>
@@ -502,13 +525,11 @@ export function buildStandaloneHtml(pages, title = 'My Flipbook') {
   <div class="app">
     <header>
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M2 6.5A2.5 2.5 0 0 1 4.5 4H12v16H4.5A2.5 2.5 0 0 1 2 17.5v-11Z"/>
-            <path d="M12 4h7.5A2.5 2.5 0 0 1 22 6.5v11a2.5 2.5 0 0 1-2.5 2.5H12V4Z"/>
-          </svg>
+        <img class="brand-logo" src="${COMPANY_LOGO_DATA_URL}" alt="${COMPANY_NAME} logo" />
+        <div class="brand-copy">
+          <span class="brand-company">${COMPANY_NAME}</span>
+          <h1 title="${safeTitle}">${safeTitle}</h1>
         </div>
-        <h1 title="${safeTitle}">${safeTitle}</h1>
       </div>
       <div class="header-meta">
         <span class="hint-pill">Drag any corner or swipe to flip pages</span>
